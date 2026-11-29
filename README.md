@@ -22,6 +22,7 @@ after 24 hours, or whatever time you choose.
 
 - Keep them for 1, 6 or 12 hours, or 1, 2, 3, 5, 7, 14 or 30 days. The default is 1 day.
 - Each photo shows the time it has left
+- Pinch to zoom in on a photo and drag to move around it, or double tap to zoom in and out
 - Delete one early, or save a permanent copy to the gallery (in `Pictures/TempPng`)
 - Changing the keep time applies to the photos you already have. The app asks first if that
   would expire any.
@@ -103,6 +104,7 @@ Source files are in `app/src/main/java/com/tony3974/temppng/`.
 | `MainActivity.kt`                          | Screens, navigation and theme                   |
 | `CameraScreen.kt`                          | Preview, shutter and camera options             |
 | `PhotosScreen.kt`                          | Photo list and viewer                           |
+| `ZoomablePhoto.kt`, `Zoom.kt`              | Zooming in on a photo                           |
 | `SettingsScreens.kt`, `AppSettings.kt`     | Settings pages and stored choices               |
 | `PhotoStore.kt`, `Cleanup.kt`              | Photo files, expiry and statistics              |
 | `PhotoSaver.kt`, `PhotoEditing.kt`         | Filters, watermark and saving                   |

@@ -35,6 +35,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -48,7 +49,9 @@ import kotlinx.coroutines.withContext
 import java.io.File
 
 const val THUMBNAIL_PX = 360
-private const val FULL_PX = 2048
+
+/** The longest side of any picture decoded for the screen; much larger ones can't be drawn. */
+const val MAX_BITMAP_PX = 4096
 
 private fun BlurLevel.color() = when (this) {
     BlurLevel.Sharp -> Color(0xFF4ADE80)
@@ -218,7 +221,7 @@ private fun PhotoViewer(
             }
         }
         Box(Modifier.fillMaxWidth().weight(1f)) {
-            PhotoImage(photo.file, FULL_PX, ContentScale.Fit, Modifier.fillMaxSize())
+            ZoomablePhoto(photo.file, Modifier.fillMaxSize())
             if (level != null && showBlur) {
                 BlurBadge(level, Modifier.align(Alignment.TopCenter).padding(8.dp))
             }
@@ -236,7 +239,7 @@ private fun PhotoViewer(
     }
 }
 
-/** Shows [file] scaled down so its longer side is about [maxPx], loaded off the main thread. */
+/** Shows [file] loaded as by [rememberPhoto]. */
 @Composable
 fun PhotoImage(
     file: File,
@@ -245,10 +248,7 @@ fun PhotoImage(
     modifier: Modifier,
     description: String? = stringResource(R.string.photo),
 ) {
-    val bitmap by produceState<Bitmap?>(null, file, maxPx) {
-        value = withContext(Dispatchers.IO) { decode(file, maxPx) }
-    }
-    val image = remember(bitmap) { bitmap?.asImageBitmap() }
+    val image = rememberPhoto(file, maxPx)
     if (image != null) {
         Image(image, description, modifier, contentScale = scale)
     } else {
@@ -256,11 +256,32 @@ fun PhotoImage(
     }
 }
 
+/**
+ * [file] scaled down so its longer side is about [maxPx], loaded off the main thread. Null until
+ * it has loaded.
+ */
+@Composable
+fun rememberPhoto(file: File, maxPx: Int): ImageBitmap? {
+    val bitmap by produceState<Bitmap?>(null, file, maxPx) {
+        value = withContext(Dispatchers.IO) { decode(file, maxPx) }
+    }
+    return remember(bitmap) { bitmap?.asImageBitmap() }
+}
+
 /** ImageDecoder turns the picture the right way up using the camera's rotation tag. */
 private fun decode(file: File, maxPx: Int): Bitmap? = try {
     ImageDecoder.decodeBitmap(ImageDecoder.createSource(file)) { decoder, info, _ ->
         val longest = maxOf(info.size.width, info.size.height)
-        decoder.setTargetSampleSize(maxOf(1, longest / maxPx))
+        val sample = maxOf(1, longest / maxPx)
+        if (longest / sample <= MAX_BITMAP_PX) {
+            decoder.setTargetSampleSize(sample)
+        } else {
+            val scale = MAX_BITMAP_PX.toFloat() / longest
+            decoder.setTargetSize(
+                (info.size.width * scale).toInt(),
+                (info.size.height * scale).toInt(),
+            )
+        }
     }
 } catch (_: Exception) {
     // Deleted or unreadable: leave the space empty.

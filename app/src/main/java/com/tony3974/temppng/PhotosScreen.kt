@@ -17,7 +17,8 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.material3.AlertDialog
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -28,6 +29,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -35,41 +37,72 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 
 const val THUMBNAIL_PX = 360
 private const val FULL_PX = 2048
 
+private fun BlurLevel.color() = when (this) {
+    BlurLevel.Sharp -> Color(0xFF4ADE80)
+    BlurLevel.Soft -> Color(0xFFFACC15)
+    BlurLevel.Blurry -> Color(0xFFF87171)
+}
+
 /** The grid of photos, and the one opened from it. */
 @Composable
 fun PhotosScreen(
     photos: List<Photo>,
     now: Long,
+    settings: AppSettings,
     onDelete: (Photo) -> Unit,
+    onDeleteExpired: () -> Unit,
+    /** Copies a photo to the gallery and returns the message to show. */
+    onSave: suspend (Photo) -> Int,
     onBack: () -> Unit,
 ) {
+    val grid = rememberLazyGridState()
     var openedAt by rememberSaveable { mutableStateOf<Long?>(null) }
     // Null once the opened photo has been deleted or has expired, which returns to the grid.
     val opened = photos.firstOrNull { it.takenAt == openedAt }
+    val lifetime = settings.lifetime.millis
 
     if (opened != null) {
         BackHandler { openedAt = null }
-        PhotoViewer(opened, now, onDelete = { onDelete(opened) }, onBack = { openedAt = null })
+        PhotoViewer(
+            photo = opened,
+            now = now,
+            settings = settings,
+            onDelete = { onDelete(opened) },
+            onSave = onSave,
+            onBack = { openedAt = null },
+        )
         return
     }
 
+    var confirming by rememberSaveable { mutableStateOf(false) }
+    val expired = photos.count { it.isExpired(now, lifetime) }
+
     Column(Modifier.fillMaxSize().safeDrawingPadding()) {
-        TopBar(stringResource(R.string.photos), onBack)
+        TopBar(stringResource(R.string.photos), onBack) {
+            // Only possible with automatic cleanup switched off.
+            if (expired > 0 && !settings.cleanupOnStartup) {
+                TextButton(onClick = { confirming = true }) {
+                    Text(stringResource(R.string.delete_expired, expired))
+                }
+            }
+        }
         if (photos.isEmpty()) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 Text(
-                    stringResource(R.string.no_photos),
+                    stringResource(R.string.no_photos, settings.lifetime.label),
                     Modifier.padding(32.dp),
                     textAlign = TextAlign.Center,
                 )
@@ -77,6 +110,7 @@ fun PhotosScreen(
         } else {
             LazyVerticalGrid(
                 columns = GridCells.Adaptive(110.dp),
+                state = grid,
                 horizontalArrangement = Arrangement.spacedBy(2.dp),
                 verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
@@ -88,8 +122,15 @@ fun PhotosScreen(
                             .clickable { openedAt = photo.takenAt },
                     ) {
                         PhotoImage(photo.file, THUMBNAIL_PX, ContentScale.Crop, Modifier.fillMaxSize())
+                        val sharpness = photo.sharpness
+                        if (sharpness != null && settings.blurDetection && settings.blurBadges) {
+                            BlurBadge(
+                                blurLevel(sharpness),
+                                Modifier.align(Alignment.TopEnd).padding(4.dp),
+                            )
+                        }
                         Text(
-                            timeLeftLabel(photo.timeLeft(now)),
+                            timeLeftLabel(photo.timeLeft(now, lifetime)),
                             Modifier
                                 .align(Alignment.BottomCenter)
                                 .fillMaxWidth()
@@ -104,36 +145,93 @@ fun PhotosScreen(
             }
         }
     }
+
+    if (confirming) {
+        Confirm(
+            title = stringResource(R.string.delete_expired_question),
+            text = stringResource(R.string.delete_warning),
+            action = stringResource(R.string.delete),
+            onConfirm = onDeleteExpired,
+            onDismiss = { confirming = false },
+        )
+    }
 }
 
 @Composable
-private fun PhotoViewer(photo: Photo, now: Long, onDelete: () -> Unit, onBack: () -> Unit) {
+private fun BlurBadge(level: BlurLevel, modifier: Modifier = Modifier) {
+    Text(
+        level.label,
+        modifier
+            .background(Color.Black.copy(alpha = 0.7f), RoundedCornerShape(4.dp))
+            .padding(horizontal = 6.dp, vertical = 2.dp),
+        color = level.color(),
+        style = MaterialTheme.typography.labelSmall,
+    )
+}
+
+@Composable
+private fun PhotoViewer(
+    photo: Photo,
+    now: Long,
+    settings: AppSettings,
+    onDelete: () -> Unit,
+    onSave: suspend (Photo) -> Int,
+    onBack: () -> Unit,
+) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     var confirming by rememberSaveable { mutableStateOf(false) }
+    var saving by remember { mutableStateOf(false) }
+    var showBlur by rememberSaveable { mutableStateOf(false) }
+    val level = photo.sharpness?.takeIf { settings.blurDetection }?.let(::blurLevel)
 
     Column(Modifier.fillMaxSize().safeDrawingPadding()) {
-        TopBar(timeLeftLabel(photo.timeLeft(now)), onBack) {
+        TopBar(timeLeftLabel(photo.timeLeft(now, settings.lifetime.millis)), onBack) {
+            if (level != null) {
+                IconButton(onClick = { showBlur = !showBlur }) {
+                    Icon(
+                        painterResource(R.drawable.ic_blur),
+                        stringResource(R.string.blur_check),
+                        tint = level.color(),
+                    )
+                }
+            }
+            if (settings.allowSave) {
+                IconButton(
+                    onClick = {
+                        saving = true
+                        scope.launch {
+                            toast(context, onSave(photo))
+                            saving = false
+                        }
+                    },
+                    enabled = !saving,
+                ) {
+                    Icon(
+                        painterResource(R.drawable.ic_save),
+                        stringResource(R.string.save_to_gallery),
+                    )
+                }
+            }
             IconButton(onClick = { confirming = true }) {
                 Icon(painterResource(R.drawable.ic_delete), stringResource(R.string.delete))
             }
         }
-        PhotoImage(photo.file, FULL_PX, ContentScale.Fit, Modifier.fillMaxWidth().weight(1f))
+        Box(Modifier.fillMaxWidth().weight(1f)) {
+            PhotoImage(photo.file, FULL_PX, ContentScale.Fit, Modifier.fillMaxSize())
+            if (level != null && showBlur) {
+                BlurBadge(level, Modifier.align(Alignment.TopCenter).padding(8.dp))
+            }
+        }
     }
 
     if (confirming) {
-        AlertDialog(
-            onDismissRequest = { confirming = false },
-            title = { Text(stringResource(R.string.delete_question)) },
-            text = { Text(stringResource(R.string.delete_warning)) },
-            confirmButton = {
-                TextButton(onClick = { confirming = false; onDelete() }) {
-                    Text(stringResource(R.string.delete))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { confirming = false }) {
-                    Text(stringResource(R.string.cancel))
-                }
-            },
+        Confirm(
+            title = stringResource(R.string.delete_question),
+            text = stringResource(R.string.delete_warning),
+            action = stringResource(R.string.delete),
+            onConfirm = onDelete,
+            onDismiss = { confirming = false },
         )
     }
 }

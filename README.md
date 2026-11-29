@@ -1,56 +1,64 @@
 # TempPng
 
-An Android camera app for temporary photos: each one is deleted after 24 hours.
+An Android camera app for temporary photos: take one, use it, and it deletes itself after a
+day, or whatever time you choose.
 
 Kotlin, Jetpack Compose and CameraX. Android 10 (API 29) and up; targets Android 17 (API 37).
+No video.
 
 ## Features
 
-- Take a photo with the rear or front camera
+**Camera**
+
+- Rear and front cameras, and flash (off, automatic, on)
+- Options: black and white or sepia filter, 3 or 10 second self-timer, rule of thirds grid,
+  and 4:3, 16:9 or square photos
+
+**Temporary photos**
+
+- Kept for 24 hours unless you choose otherwise: 1, 6 or 12 hours, or 1, 2, 3, 5, 7, 14 or
+  30 days
 - Photos stay inside the app: they don't appear in the gallery and aren't backed up
-- Each photo shows the time it has left
-- Photos older than 24 hours are deleted when the app starts or comes back to the screen, and
-  while it's open. Nothing runs in the background.
-- View or delete a photo
-- A settings screen, almost empty for now
-
-The only permission is the camera. There is no internet access.
-
-## Plan
-
-1. Basics, with a 24 hour lifetime (version 1.0)
-2. Testing
-3. Longer lifetimes
-4. High definition
-5. The features under [Later](#later)
-
-No video.
-
-## Later
-
-**Camera screen**
-
-- Flash toggle
-- Pull-up options bar: filter, self-timer, grid, aspect ratio
-- Lock button and a "box with an X" button (what they do is still to be decided)
+- Each one shows the time it has left
+- Expired photos are deleted when the app opens or comes back to the screen, and while it's
+  in use. Nothing is deleted in the background.
+- View, delete, or save a permanent copy to the gallery
 
 **Settings**
 
-- How long files are kept: 1h, 6h, 12h, 1d, 2d, 3d, 5d and up, to 30 days
-- Storage statistics: files cleaned and space saved
-- Camera settings: high quality photos, watermark, shutter sound, save location, blur
-  detection with an optional blur badge in the library
-- General settings: notify before photos are deleted, cleanup on startup, save to gallery,
-  also delete saved copies, wallpaper colors, About
-- Privacy and terms
+- Storage statistics: photos cleaned up and space freed
+- High quality photos, date watermark, shutter sound, and location in photos
+- Blur check, labelling photos Sharp, Soft or Blurry
+- Notifications before photos expire
+- Automatic cleanup can be turned off, and can also delete saved gallery copies
+- Wallpaper colours (Android 12 and up)
+
+## Privacy
+
+There is no internet access, and no ads or tracking. The camera is the only permission needed.
+Location and notifications are asked for only if you turn those settings on. The app also
+starts with the phone, to set its notification alarms again.
+
+## Ideas
+
+- A lock button and a "delete all" style button on the camera screen (not decided yet)
 
 ## Building
 
 Open the folder in Android Studio, or:
 
 ```sh
-./gradlew testDebugUnitTest assembleRelease
+./gradlew testDebugUnitTest assembleDebug
 ```
 
-Release signing reads `keystore.properties` (not in the repo). Without it, the release APK is
-built unsigned.
+You need the Android SDK (platform 37). Release signing reads `keystore.properties`, which
+isn't in the repo; without it `assembleRelease` builds an unsigned APK:
+
+```properties
+storeFile=/path/to/your.jks
+storePassword=...
+keyAlias=...
+keyPassword=...
+```
+
+The launcher icon is drawn by `scripts/make_icon.py` (needs `rsvg-convert`).

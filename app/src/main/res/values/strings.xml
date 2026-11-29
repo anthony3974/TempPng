@@ -1,22 +1,121 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">TempPng</string>
-    <string name="settings">Settings</string>
-    <string name="photos">Photos</string>
-    <string name="photo">Photo</string>
-    <string name="take_photo">Take photo</string>
-    <string name="switch_camera">Switch camera</string>
+
+    <!-- Shared -->
     <string name="back">Back</string>
-    <string name="delete">Delete</string>
     <string name="cancel">Cancel</string>
-    <string name="delete_question">Delete this photo?</string>
-    <string name="delete_warning">It can\'t be brought back.</string>
-    <string name="no_photos">No photos yet. Each one you take is kept for 24 hours.</string>
+    <string name="change">Change</string>
+    <string name="turn_on">Turn on</string>
+    <string name="on">On</string>
+    <string name="off">Off</string>
+
+    <!-- Camera -->
+    <string name="take_photo">Take photo</string>
+    <string name="cancel_timer">Cancel timer</string>
+    <string name="switch_camera">Switch camera</string>
+    <string name="flash_off">Flash off</string>
+    <string name="flash_auto">Flash automatic</string>
+    <string name="flash_on">Flash on</string>
+    <string name="show_options">Show options</string>
+    <string name="hide_options">Hide options</string>
+    <string name="filter">Filter</string>
+    <string name="timer">Timer</string>
+    <string name="grid">Grid</string>
+    <string name="shape">Shape</string>
     <string name="permission_needed">TempPng needs the camera to take photos.</string>
     <string name="allow_camera">Allow camera</string>
     <string name="camera_failed">The camera didn\'t start</string>
     <string name="photo_failed">The photo wasn\'t saved</string>
-    <string name="keep_time">Photos are kept for 24 hours</string>
-    <string name="keep_time_detail">Older photos are deleted when you open the app. They stay inside this app and don\'t appear in your gallery.</string>
-    <string name="version">Version</string>
+    <string name="edit_failed">Saved without the filter or watermark</string>
+
+    <!-- Photos -->
+    <string name="photos">Photos</string>
+    <string name="photo">Photo</string>
+    <string name="no_photos">No photos yet. Each one you take is kept for %1$s.</string>
+    <string name="delete">Delete</string>
+    <string name="delete_question">Delete this photo?</string>
+    <string name="delete_warning">It can\'t be brought back.</string>
+    <string name="delete_expired">Delete expired (%1$d)</string>
+    <string name="delete_expired_question">Delete the expired photos?</string>
+    <string name="blur_check">Blur check</string>
+    <string name="save_to_gallery">Save to gallery</string>
+    <string name="saved_to_gallery">Saved to your gallery</string>
+    <string name="already_saved">Already in your gallery</string>
+    <string name="save_failed">Couldn\'t save to the gallery</string>
+
+    <!-- Settings -->
+    <string name="settings">Settings</string>
+    <string name="statistics">Storage statistics</string>
+    <string name="statistics_detail">Removed by cleanup since the app was installed</string>
+    <string name="files_cleaned">Photos cleaned</string>
+    <string name="space_freed">Space freed</string>
+    <string name="keep_time">Keep photos for</string>
+    <string name="keep_time_detail">Photos older than this are deleted. This applies to the ones you already have too.</string>
+    <string name="shorten_question">Keep photos for %1$s?</string>
+    <plurals name="shorten_deletes">
+        <item quantity="one">%1$d photo is older than that and will be deleted now.</item>
+        <item quantity="other">%1$d photos are older than that and will be deleted now.</item>
+    </plurals>
+    <plurals name="shorten_expires">
+        <item quantity="one">%1$d photo is older than that and will count as expired.</item>
+        <item quantity="other">%1$d photos are older than that and will count as expired.</item>
+    </plurals>
+    <string name="camera_settings">Camera settings</string>
+    <string name="camera_settings_detail">Quality, watermark, sound, location and blur</string>
+    <string name="general_settings">General settings</string>
+    <string name="general_settings_detail">Notifications, cleanup, gallery and colours</string>
+    <string name="privacy_terms">Privacy and terms</string>
+    <string name="privacy_terms_detail">What the app does with your photos</string>
+
+    <!-- Camera settings -->
+    <string name="high_quality">High quality photos</string>
+    <string name="high_quality_detail">Largest size and least compression. Slower to take, bigger files.</string>
+    <string name="watermark">Watermark</string>
+    <string name="watermark_detail">Add the app name, date and time to photos</string>
+    <string name="shutter_sound">Shutter sound</string>
+    <string name="shutter_sound_detail">Play a sound when taking photos. Some phones always play one.</string>
+    <string name="save_location">Save location</string>
+    <string name="save_location_detail">Record where each photo was taken, inside the photo</string>
+    <string name="location_denied">Allow location for TempPng in the phone\'s settings to use this</string>
+    <string name="blur_detection">Blur detection</string>
+    <string name="blur_detection_detail">Check how sharp each new photo is, and show a blur button when viewing it</string>
+    <string name="blur_badges">Show blur indicator</string>
+    <string name="blur_badges_detail">Label photos Sharp, Soft or Blurry in the list</string>
+
+    <!-- General settings -->
+    <string name="notifications">Expiry notifications</string>
+    <string name="notifications_detail">Get told shortly before photos expire</string>
+    <string name="notifications_denied">Allow notifications for TempPng in the phone\'s settings to use this</string>
+    <string name="cleanup">Automatic cleanup</string>
+    <string name="cleanup_detail">Delete expired photos when the app opens or is in use. When off, they stay until you delete them.</string>
+    <string name="cleanup_question">Turn on cleanup?</string>
+    <string name="cleanup_warning">The photos that have already expired will be deleted now.</string>
+    <string name="delete_saved">Delete gallery copies too</string>
+    <string name="delete_saved_detail">When a photo expires, also delete the copy you saved to the gallery</string>
+    <string name="delete_saved_question">Delete gallery copies too?</string>
+    <string name="delete_saved_warning">Copies you saved to the gallery will be deleted for good when their photos expire.</string>
+    <string name="allow_save">Allow saving to the gallery</string>
+    <string name="allow_save_detail">Show a button that keeps a permanent copy of a photo</string>
+    <string name="dynamic_color">Wallpaper colours</string>
+    <string name="dynamic_color_detail">Take the app\'s colours from your wallpaper</string>
+
+    <!-- About -->
+    <string name="about">About</string>
+    <string name="version">Version %1$s</string>
+    <string name="about_text">A camera for photos you only need for a while.</string>
+    <string name="source_code">Source code</string>
+    <string name="no_browser">No web browser was found</string>
+    <string name="privacy_title">Privacy</string>
+    <string name="privacy_text">TempPng has no internet access, accounts, ads or tracking. It collects nothing.\n\nPhotos are stored inside the app, where your gallery and other apps can\'t see them, and they are left out of backups. A copy goes to your gallery only when you save one. Uninstalling the app deletes the photos inside it.\n\nYour location is used only if you turn on Save location, and is written only into your photos. A copy you save or share from the gallery carries that location with it.\n\nDeleting a photo removes the file. It is not a secure erase.</string>
+    <string name="terms_title">Terms</string>
+    <string name="terms_text">TempPng deletes photos on purpose. Don\'t rely on it for anything you can\'t afford to lose.\n\nThe app is provided as it is, with no warranty. You are responsible for the photos you take and for following the laws that apply where you take them.</string>
+
+    <!-- Notifications -->
+    <string name="channel_expiry">Photos about to expire</string>
+    <plurals name="expiring_soon">
+        <item quantity="one">%1$d photo expires soon</item>
+        <item quantity="other">%1$d photos expire soon</item>
+    </plurals>
+    <string name="expiring_detail">The first has %1$s.</string>
 </resources>

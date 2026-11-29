@@ -1,6 +1,7 @@
 [versions]
 agp = "9.5.2"
 coreKtx = "1.19.1"
+exifinterface = "1.4.2"
 kotlin = "2.3.21"
 lifecycle = "2.11.0"
 activityCompose = "1.13.0"
@@ -11,6 +12,7 @@ junit = "4.13.2"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
+androidx-exifinterface = { group = "androidx.exifinterface", name = "exifinterface", version.ref = "exifinterface" }
 androidx-lifecycle-runtime-compose = { group = "androidx.lifecycle", name = "lifecycle-runtime-compose", version.ref = "lifecycle" }
 androidx-activity-compose = { group = "androidx.activity", name = "activity-compose", version.ref = "activityCompose" }
 androidx-compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "composeBom" }

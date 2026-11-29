@@ -1,58 +1,91 @@
 # TempPng
 
-An Android camera app for temporary photos: take one, use it, and it deletes itself after a
-day, or whatever time you choose.
+An Android camera for photos you only need for a while. Take one, use it, and it deletes itself
+after 24 hours, or whatever time you choose.
 
-Kotlin, Jetpack Compose and CameraX. Android 10 (API 29) and up; targets Android 17 (API 37).
-No video.
+- Photos stay inside the app, out of your gallery and backups
+- No internet access, accounts, ads or tracking
+- Android 10 (API 29) and up
 
 ## Features
 
-**Camera**
+### Camera
 
-- Rear and front cameras, and flash (off, automatic, on)
-- Options: black and white or sepia filter, 3 or 10 second self-timer, rule of thirds grid,
-  and 4:3, 16:9 or square photos
+- Rear and front cameras
+- Flash: off, automatic or on, where the camera has one
+- Filters: black and white, or sepia
+- Self-timer: 3 or 10 seconds
+- Rule of thirds grid
+- Shapes: 4:3, 16:9 or square
 
-**Temporary photos**
+### Temporary photos
 
-- Kept for 24 hours unless you choose otherwise: 1, 6 or 12 hours, or 1, 2, 3, 5, 7, 14 or
-  30 days
-- Photos stay inside the app: they don't appear in the gallery and aren't backed up
-- Each one shows the time it has left
-- Expired photos are deleted when the app opens or comes back to the screen, and while it's
-  in use. Nothing is deleted in the background.
-- View, delete, or save a permanent copy to the gallery
+- Keep them for 1, 6 or 12 hours, or 1, 2, 3, 5, 7, 14 or 30 days. The default is 1 day.
+- Each photo shows the time it has left
+- Delete one early, or save a permanent copy to the gallery (in `Pictures/TempPng`)
+- Changing the keep time applies to the photos you already have. The app asks first if that
+  would expire any.
 
-**Settings**
+### Settings
 
-- Storage statistics: photos cleaned up and space freed
-- High quality photos, date watermark, shutter sound, and location in photos
-- Blur check, labelling photos Sharp, Soft or Blurry
-- Notifications before photos expire
-- Automatic cleanup can be turned off, and can also delete saved gallery copies
-- Wallpaper colours (Android 12 and up)
+| Setting                     | What it does                                              | Default |
+|-----------------------------|-----------------------------------------------------------|---------|
+| High quality photos         | Largest size and least compression; slower, bigger files  | Off     |
+| Watermark                   | Adds the app name, date and time to photos                | Off     |
+| Shutter sound               | Plays a sound when taking a photo                         | Off     |
+| Save location               | Records where a photo was taken, inside the photo         | Off     |
+| Blur detection              | Checks how sharp each new photo is                        | On      |
+| Show blur indicator         | Labels photos Sharp, Soft or Blurry in the list           | On      |
+| Expiry notifications        | Warns you before photos expire                            | Off     |
+| Automatic cleanup           | Deletes expired photos                                    | On      |
+| Delete gallery copies too   | Also deletes the saved copy when its photo expires        | Off     |
+| Allow saving to the gallery | Shows the save button                                     | On      |
+| Wallpaper colours           | Takes the app's colours from your wallpaper (Android 12+) | Off     |
 
-## Privacy
+The main settings page also shows how many photos cleanup has removed and the space freed.
 
-There is no internet access, and no ads or tracking. The camera is the only permission needed.
-Location and notifications are asked for only if you turn those settings on. The app also
-starts with the phone, to set its notification alarms again.
+## Good to know
 
-## Ideas
+- **Deletion happens in the app.** Expired photos are deleted when TempPng opens or comes back
+  to the screen, and while it's in use. Nothing is deleted in the background.
+- **Turning off automatic cleanup** keeps expired photos until you delete them.
+- **Uninstalling deletes your photos**, except copies you saved to the gallery.
+- **Notifications can be late**, especially while the phone is asleep. They come a day ahead
+  for keep times of 7 days or more, 15 minutes ahead for 1 hour, and an hour ahead otherwise.
+- **Blur labels are an estimate** and can be wrong for very plain or dark scenes.
+- **Photos are JPEG files**, despite the app's name. Front camera photos are mirrored, as in
+  the preview.
+- **No video.**
 
-- A lock button and a "delete all" style button on the camera screen (not decided yet)
+## Permissions
+
+| Permission    | When it's asked for                                                |
+|---------------|--------------------------------------------------------------------|
+| Camera        | When the app first opens                                           |
+| Location      | Only if you turn on Save location                                  |
+| Notifications | Only if you turn on Expiry notifications (Android 13+)             |
+| Run at startup | Granted on install; sets notification alarms again after a restart |
+
+A saved or shared copy of a photo carries its location with it, if Save location was on.
+Deleting a photo removes the file; it is not a secure erase.
 
 ## Building
 
-Open the folder in Android Studio, or:
+Written in Kotlin with Jetpack Compose and CameraX. You need Android Studio, or the Android SDK
+(platform 37) and a JDK for Gradle.
+
+Open the folder in Android Studio, or run:
 
 ```sh
 ./gradlew testDebugUnitTest assembleDebug
 ```
 
-You need the Android SDK (platform 37). Release signing reads `keystore.properties`, which
-isn't in the repo; without it `assembleRelease` builds an unsigned APK:
+The APK is written to `app/build/outputs/apk/debug/`.
+
+### Release signing
+
+`./gradlew assembleRelease` builds an unsigned APK unless there is a `keystore.properties` file
+in the project folder. It is ignored by git:
 
 ```properties
 storeFile=/path/to/your.jks
@@ -61,4 +94,22 @@ keyAlias=...
 keyPassword=...
 ```
 
-The launcher icon is drawn by `scripts/make_icon.py` (needs `rsvg-convert`).
+## Project layout
+
+Source files are in `app/src/main/java/com/tony3974/temppng/`.
+
+| File                                       | Contents                                        |
+|--------------------------------------------|-------------------------------------------------|
+| `MainActivity.kt`                          | Screens, navigation and theme                   |
+| `CameraScreen.kt`                          | Preview, shutter and camera options             |
+| `PhotosScreen.kt`                          | Photo list and viewer                           |
+| `SettingsScreens.kt`, `AppSettings.kt`     | Settings pages and stored choices               |
+| `PhotoStore.kt`, `Cleanup.kt`              | Photo files, expiry and statistics              |
+| `PhotoSaver.kt`, `PhotoEditing.kt`         | Filters, watermark and saving                   |
+| `Sharpness.kt`                             | Blur measurement                                |
+| `Gallery.kt`                               | Copies in the phone's gallery                   |
+| `LocationTracker.kt`                       | Location for photos                             |
+| `ExpiryNotifier.kt`, `ExpiryWarnings.kt`   | Expiry notifications                            |
+| `Components.kt`                            | Shared top bar and confirmation dialog          |
+
+The launcher icon is drawn by `scripts/make_icon.py`, which needs `rsvg-convert`.

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">TempPng</string>
+    <string name="settings">Settings</string>
+    <string name="photos">Photos</string>
+    <string name="photo">Photo</string>
+    <string name="take_photo">Take photo</string>
+    <string name="switch_camera">Switch camera</string>
+    <string name="back">Back</string>
+    <string name="delete">Delete</string>
+    <string name="cancel">Cancel</string>
+    <string name="delete_question">Delete this photo?</string>
+    <string name="delete_warning">It can\'t be brought back.</string>
+    <string name="no_photos">No photos yet. Each one you take is kept for 24 hours.</string>
+    <string name="permission_needed">TempPng needs the camera to take photos.</string>
+    <string name="allow_camera">Allow camera</string>
+    <string name="camera_failed">The camera didn\'t start</string>
+    <string name="photo_failed">The photo wasn\'t saved</string>
+    <string name="keep_time">Photos are kept for 24 hours</string>
+    <string name="keep_time_detail">Older photos are deleted when you open the app. They stay inside this app and don\'t appear in your gallery.</string>
+    <string name="version">Version</string>
+</resources>
